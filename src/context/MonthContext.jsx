@@ -89,14 +89,15 @@ function calculateMonthTotals(monthData) {
 }
 
 function calculateCarryOver(monthData) {
-  const { incomeTotal, savingsTotal, budgetExpensesTotal, actualExpensesTotal } =
+  const { incomeTotal, savingsTotal, actualExpensesTotal } =
     calculateMonthTotals(monthData);
 
   const baseBudget = incomeTotal - savingsTotal;
-  const plannedTotal = baseBudget;
-  const carryOver = plannedTotal - actualExpensesTotal;
+  const carryOverFromLastMonth = monthData.carryOverFromLastMonth || 0;
+  const availableBudget = baseBudget + carryOverFromLastMonth;
+  const carryOverToNextMonth = availableBudget - actualExpensesTotal;
 
-  return carryOver;
+  return carryOverToNextMonth;
 }
 
 export function MonthProvider({ children }) {
@@ -124,7 +125,7 @@ export function MonthProvider({ children }) {
 
       if (prevMonthData) {
         const prevCarryOver = prevMonthData.isCarryOverCalculated
-          ? prevMonthData.carryOverFromLastMonth
+          ? prevMonthData.carryOverCalculated
           : calculateCarryOver(prevMonthData);
         emptyData.carryOverFromLastMonth = prevCarryOver;
       }
