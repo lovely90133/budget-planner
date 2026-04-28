@@ -1,26 +1,40 @@
 import BudgetSummary from "../components/BudgetSummary";
 import { useState, useEffect } from "react";
 import InputGroup from "../components/InputGroup";
-
-if (localStorage.getItem("budget") === null) {
-  localStorage.setItem(
-    "budget",
-    JSON.stringify({
-      income: [],
-      savings: [],
-      fixed: [],
-      variable: [],
-      other: [],
-    })
-  );
-}
+import { useMonth } from "../context/MonthContext";
 
 function BudgetOverview(props) {
-  const [budget, setBudget] = useState(
-    JSON.parse(localStorage.getItem("budget"))
-  );
+  const {
+    currentMonth,
+    getMonthData,
+    updateMonthBudget,
+    calculateCurrentMonthSummary,
+    goToPreviousMonth,
+    goToNextMonth,
+    formatMonthDisplay,
+  } = useMonth();
 
-  const [total, setTotal] = useState({ income: 0, savings: 0, expenses: 0 });
+  const monthData = getMonthData(currentMonth);
+  const summary = calculateCurrentMonthSummary();
+
+  const [budget, setBudget] = useState(monthData.budget);
+  const [total, setTotal] = useState({
+    income: summary.incomeTotal,
+    savings: summary.savingsTotal,
+    expenses: 0,
+  });
+
+  useEffect(() => {
+    const currentData = getMonthData(currentMonth);
+    setBudget(currentData.budget);
+  }, [currentMonth, getMonthData]);
+
+  useEffect(() => {
+    updateMonthBudget(currentMonth, budget);
+    setTotalIncome();
+    setTotalSavings();
+    setTotalExpenses();
+  }, [budget]);
 
   function resetForm() {
     setBudget({
@@ -41,6 +55,7 @@ function BudgetOverview(props) {
       return { ...prevTotal, income: tempTotal };
     });
   }
+
   function setTotalSavings() {
     setTotal((prevTotal) => {
       let tempTotal = 0;
@@ -50,6 +65,7 @@ function BudgetOverview(props) {
       return { ...prevTotal, savings: tempTotal };
     });
   }
+
   function setTotalExpenses() {
     setTotal((prevTotal) => {
       let tempTotal = 0;
@@ -65,13 +81,6 @@ function BudgetOverview(props) {
       return { ...prevTotal, expenses: tempTotal };
     });
   }
-
-  useEffect(() => {
-    localStorage.setItem("budget", JSON.stringify(budget));
-    setTotalIncome();
-    setTotalSavings();
-    setTotalExpenses();
-  }, [budget]);
 
   function addItem(newItem, category) {
     setBudget((prevBudget) => {
@@ -95,11 +104,22 @@ function BudgetOverview(props) {
 
   return (
     <main>
+      <div className="month-navigator">
+        <button className="secondary-btn" onClick={goToPreviousMonth}>
+          ←
+        </button>
+        <h2 className="month-display">{formatMonthDisplay(currentMonth)}</h2>
+        <button className="secondary-btn" onClick={goToNextMonth}>
+          →
+        </button>
+      </div>
+
       <h1>Monthly Budget Overview</h1>
       <p>
         Track, manage, and plan your bills and expenses on this digital
         worksheet.
       </p>
+
       <div className="budget-overview">
         <div className="two-col">
           <div>
@@ -220,6 +240,11 @@ function BudgetOverview(props) {
               incomeTotal={total.income}
               savingsTotal={total.savings}
               expensesTotal={total.expenses}
+              baseBudget={summary.baseBudget}
+              carryOverFromLastMonth={summary.carryOverFromLastMonth}
+              availableBudget={summary.availableBudget}
+              actualExpensesTotal={summary.actualExpensesTotal}
+              remaining={summary.remaining}
             />
             <div className="overview-options">
               <button className="secondary-btn" onClick={resetForm}>

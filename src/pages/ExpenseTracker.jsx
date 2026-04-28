@@ -1,15 +1,30 @@
 import BudgetCategory from "../components/BudgetCategory";
 import { useContext, useEffect, useState } from "react";
 import { CurrencyContext } from "../context/CurrencyContext";
+import { useMonth } from "../context/MonthContext";
 
 export default function ExpenseTracker() {
   let currency = useContext(CurrencyContext);
-  let initalValue = localStorage.getItem("expenses")
-    ? JSON.parse(localStorage.getItem("expenses"))
-    : localStorage.setItem("expenses", JSON.stringify([]));
+  const {
+    currentMonth,
+    getMonthData,
+    updateMonthExpenses,
+    calculateCurrentMonthSummary,
+    goToPreviousMonth,
+    goToNextMonth,
+    formatMonthDisplay,
+  } = useMonth();
 
-  const [expenseValues, setExpenseValues] = useState(initalValue);
-  const [total, setTotal] = useState(0);
+  const monthData = getMonthData(currentMonth);
+  const summary = calculateCurrentMonthSummary();
+
+  const [expenseValues, setExpenseValues] = useState(monthData.expenses || []);
+  const [total, setTotal] = useState(summary.actualExpensesTotal || 0);
+
+  useEffect(() => {
+    const currentData = getMonthData(currentMonth);
+    setExpenseValues(currentData.expenses || []);
+  }, [currentMonth, getMonthData]);
 
   function updateExpenseValues(x, y, z) {
     let toNum = parseFloat(y);
@@ -29,12 +44,22 @@ export default function ExpenseTracker() {
   }
 
   useEffect(() => {
-    localStorage.setItem("expenses", JSON.stringify(expenseValues));
+    updateMonthExpenses(currentMonth, expenseValues);
     getTotals();
-  });
+  }, [expenseValues]);
 
   return (
     <div>
+      <div className="month-navigator">
+        <button className="secondary-btn" onClick={goToPreviousMonth}>
+          ←
+        </button>
+        <h2 className="month-display">{formatMonthDisplay(currentMonth)}</h2>
+        <button className="secondary-btn" onClick={goToNextMonth}>
+          →
+        </button>
+      </div>
+
       <div className="two-col expenses-col">
         <div>
           <h1>Expense tracker</h1>
@@ -53,6 +78,26 @@ export default function ExpenseTracker() {
             {currency}
             {total}
           </span>
+        </div>
+      </div>
+
+      <div className="carryover-summary">
+        <h3>月度预算情况</h3>
+        <div className="carryover-details">
+          <div className="detail-row">
+            <span>实际可用预算:</span>
+            <span className="amount">{currency}{summary.availableBudget || 0}</span>
+          </div>
+          <div className="detail-row">
+            <span>已用金额:</span>
+            <span className="amount">{currency}{summary.actualExpensesTotal || 0}</span>
+          </div>
+          <div className="detail-row highlight">
+            <span>剩余预算:</span>
+            <span className={`amount ${summary.remaining >= 0 ? 'positive' : 'negative'}`}>
+              {currency}{summary.remaining || 0}
+            </span>
+          </div>
         </div>
       </div>
 

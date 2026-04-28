@@ -1,4 +1,3 @@
-// import { useState } from "react";
 import "./assets/App.css";
 import Header from "./components/Header";
 import BudgetOverview from "./pages/BudgetOverview";
@@ -6,6 +5,7 @@ import ExpenseTracker from "./pages/ExpenseTracker";
 import { Route, Routes, BrowserRouter } from "react-router-dom";
 import { useState, useEffect } from "react";
 import { CurrencyContext } from "./context/CurrencyContext";
+import { MonthProvider } from "./context/MonthContext";
 
 function App() {
   const [currency, setCurrency] = useState("$");
@@ -19,30 +19,32 @@ function App() {
   return (
     <BrowserRouter>
       <CurrencyContext.Provider value={currency}>
-        <div className="App">
-          <Header currency={currency} setCurrency={setCurrency} />
+        <MonthProvider>
+          <div className="App">
+            <Header currency={currency} setCurrency={setCurrency} />
 
-          <main className="content-body">
-            <div className="container">
-              <Routes>
-                <Route
-                  path="/"
-                  element={<BudgetOverview currency={currency} />}
-                />
-                <Route
-                  path="/tracker"
-                  element={<ExpenseTracker currency={currency} />}
-                />
-              </Routes>
-            </div>
-          </main>
+            <main className="content-body">
+              <div className="container">
+                <Routes>
+                  <Route
+                    path="/"
+                    element={<BudgetOverview currency={currency} />}
+                  />
+                  <Route
+                    path="/tracker"
+                    element={<ExpenseTracker currency={currency} />}
+                  />
+                </Routes>
+              </div>
+            </main>
 
-          <footer>
-            <a href="https://github.com/aliciaboyd/budget-planner">
-              Source Code
-            </a>
-          </footer>
-        </div>
+            <footer>
+              <a href="https://github.com/aliciaboyd/budget-planner">
+                Source Code
+              </a>
+            </footer>
+          </div>
+        </MonthProvider>
       </CurrencyContext.Provider>
     </BrowserRouter>
   );

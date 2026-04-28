@@ -6,6 +6,14 @@ export default function BudgetSummary(props) {
   const remainder =
     props.incomeTotal - props.expensesTotal - props.savingsTotal;
 
+  const {
+    baseBudget,
+    carryOverFromLastMonth,
+    availableBudget,
+    actualExpensesTotal,
+    remaining,
+  } = props;
+
   return (
     <section className="summary">
       <h3>Summary</h3>
@@ -14,14 +22,13 @@ export default function BudgetSummary(props) {
           <tbody>
             <tr>
               <td>Total income</td>
-              {/* <td className="right">${income}</td> */}
               <td className="right">
                 {symbol}
                 <span>{props.incomeTotal}</span>
               </td>
             </tr>
             <tr>
-              <td>Total expenses</td>
+              <td>Total expenses (planned)</td>
               <td className="right">
                 {symbol}
                 <span>{props.expensesTotal}</span>
@@ -31,7 +38,6 @@ export default function BudgetSummary(props) {
               <td>Total savings</td>
               <td className="right">
                 {symbol}
-
                 <span>{props.savingsTotal}</span>
               </td>
             </tr>
@@ -46,6 +52,64 @@ export default function BudgetSummary(props) {
             </span>
           )}
         </p>
+      </div>
+
+      <div className="carryover-section">
+        <h3>Monthly Carry Over</h3>
+        <table>
+          <tbody>
+            <tr>
+              <td>本月基础预算 (Base Budget)</td>
+              <td className="right">
+                {symbol}
+                <span>{baseBudget || 0}</span>
+              </td>
+            </tr>
+            <tr>
+              <td>
+                上月结转 (Carry Over)
+                {carryOverFromLastMonth < 0 ? " (超支)" : " (结余)"}
+              </td>
+              <td
+                className={`right ${
+                  carryOverFromLastMonth >= 0 ? "positive-text" : "negative-text"
+                }`}
+              >
+                {carryOverFromLastMonth >= 0 ? "+" : ""}
+                {symbol}
+                <span>{carryOverFromLastMonth || 0}</span>
+              </td>
+            </tr>
+            <tr className="highlight-row">
+              <td>实际可用预算 (Available Budget)</td>
+              <td className="right highlight-amount">
+                {symbol}
+                <span>{availableBudget || 0}</span>
+              </td>
+            </tr>
+            <tr>
+              <td>已用金额 (Spent)</td>
+              <td className="right">
+                {symbol}
+                <span>{actualExpensesTotal || 0}</span>
+              </td>
+            </tr>
+            <tr className="highlight-row">
+              <td>
+                本月剩余 (Remaining)
+                {remaining < 0 ? " (已超支)" : ""}
+              </td>
+              <td
+                className={`right highlight-amount ${
+                  remaining >= 0 ? "positive-text" : "negative-text"
+                }`}
+              >
+                {symbol}
+                <span>{remaining || 0}</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
       </div>
     </section>
   );
